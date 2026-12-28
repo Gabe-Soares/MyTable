@@ -65,7 +65,7 @@ Você organiza tudo por **mundo** (ou campanha) e alterna entre eles quando quis
 
 ## 🖥️ Usar o MyTable Portable
 
-Baixe em **[Releases](https://github.com/FindMyParty/MyTable/releases)** a opção que preferir:
+Baixe em **[Releases](https://github.com/Gabe-Soares/MyTable/releases)** a opção que preferir:
 
 | Arquivo | Como funciona | Onde guarda os mundos |
 |---|---|---|
@@ -117,7 +117,7 @@ Vão junto mapas, retratos, anexos e vínculos. A importação cria uma **cópia
 Você precisa do **[Node.js](https://nodejs.org/) 22+** e, para a versão WEB, do **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** aberto. Nenhuma conta em serviço externo é necessária.
 
 ```bash
-git clone https://github.com/FindMyParty/MyTable.git
+git clone https://github.com/Gabe-Soares/MyTable.git
 cd MyTable
 npm run setup      # instala, sobe o backend local e cria um usuário de teste
 npm run dev:web    # http://localhost:5174

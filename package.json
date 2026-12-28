@@ -1,6 +1,7 @@
 {
   "name": "mytable-monorepo",
   "private": true,
+  "repository": "github:Gabe-Soares/MyTable",
   "type": "module",
   "workspaces": [
     "apps/*",
