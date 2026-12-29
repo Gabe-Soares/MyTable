@@ -71,6 +71,28 @@ describe('data folder', () => {
     vi.restoreAllMocks();
   });
 
+  it('waits for a file another program holds for a moment', async () => {
+    const driver = createFileDriver(tmp);
+    await driver.write('meta.json', 'old');
+    const busy = Object.assign(new Error('locked'), { code: 'EPERM' });
+    const rename = vi.spyOn(fs, 'rename').mockRejectedValueOnce(busy).mockRejectedValueOnce(busy);
+    await driver.write('meta.json', 'new');
+    expect(rename).toHaveBeenCalledTimes(3);
+    rename.mockRestore();
+    expect(await driver.readText('meta.json')).toBe('new');
+  });
+
+  it('keeps the previous version when a write fails', async () => {
+    const driver = createFileDriver(tmp);
+    await driver.write('meta.json', 'old');
+    const rename = vi.spyOn(fs, 'rename').mockRejectedValue(Object.assign(new Error('full'), { code: 'ENOSPC' }));
+    await expect(driver.write('meta.json', 'new')).rejects.toThrow('full');
+    expect(rename).toHaveBeenCalledTimes(1);
+    rename.mockRestore();
+    expect(await driver.readText('meta.json')).toBe('old');
+    expect(await fs.readdir(tmp)).toEqual(['meta.json']);
+  });
+
   it('refuses paths outside the data folder', async () => {
     const driver = createFileDriver(tmp);
     // Backslashes and drive letters only mean something on Windows.
