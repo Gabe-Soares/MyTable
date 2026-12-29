@@ -15,7 +15,13 @@ test.beforeEach(async () => {
   await fs.mkdir(path.join(dir, 'profile'));
   await fs.cp(fixture, path.join(dir, 'data'), { recursive: true });
 });
-test.afterEach(() => fs.rm(dir, { recursive: true, force: true, maxRetries: 5 }));
+test.afterEach(async () => {
+  // The app's own log is what explains a failure seen only on CI.
+  if (test.info().status !== test.info().expectedStatus) {
+    console.log(await fs.readFile(path.join(dir, 'profile/debug.log'), 'utf-8').catch(() => 'no debug.log'));
+  }
+  await fs.rm(dir, { recursive: true, force: true, maxRetries: 5 });
+});
 
 const launch = async () => {
   const app = await _electron.launch({

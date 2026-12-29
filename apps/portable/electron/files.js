@@ -9,6 +9,24 @@ import path from 'node:path';
 
 const TMP_SUFFIX = '.mytable-tmp';
 
+// Windows refuses to replace a file that another program has open. Antivirus,
+// search indexing and OneDrive do that for a moment to files just written, so
+// wait for them (about 3 s in all) before calling it a failure.
+const BUSY = new Set(['EPERM', 'EACCES', 'EBUSY']);
+const RETRY_DELAYS_MS = [10, 25, 50, 100, 200, 400, 800, 1400];
+
+async function replaceFile(from, to) {
+  for (const delay of RETRY_DELAYS_MS) {
+    try {
+      return await fs.rename(from, to);
+    } catch (e) {
+      if (!BUSY.has(e.code)) throw e;
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+  return fs.rename(from, to);
+}
+
 export function createFileDriver(baseDir) {
   const root = path.resolve(baseDir);
   let counter = 0;
@@ -36,7 +54,7 @@ export function createFileDriver(baseDir) {
       await fs.mkdir(path.dirname(target), { recursive: true });
       try {
         await fs.writeFile(tmp, data, { flush: true });
-        await fs.rename(tmp, target);
+        await replaceFile(tmp, target);
       } catch (e) {
         await fs.rm(tmp, { force: true }).catch(() => {});
         throw e;
