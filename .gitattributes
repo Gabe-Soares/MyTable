@@ -1,0 +1,2 @@
+# Compared byte by byte with what the app writes: never convert line endings.
+packages/core/test/fixtures/** -text
